@@ -121,7 +121,7 @@ class Grafo:
         id_a = self._buscar_indice(cod_a)
         id_b = self._buscar_indice(cod_b)
 
-        if id_a == -1 or id_b == -1: return "SEMCAMINHO"
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
 
         distancia = self._bfs([id_a])
         if distancia[id_b] == -1: return "SEMCAMINHO"
