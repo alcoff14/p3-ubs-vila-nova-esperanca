@@ -51,6 +51,39 @@ class Grafo:
 
         return distancia
 
+    def _dijkstra(self, origens):
+
+        n = len(self.codigo)
+        infinito = float("inf")
+        visitado = [False] * n
+        tempo = [infinito] * n
+        pai = [-1] * n
+
+        for id_origem in origens:
+            tempo[id_origem] = 0
+
+        for _ in range(n) :
+            u = -1
+            menor_tempo = infinito
+            for i in range (n):
+                if not visitado[i] and tempo[i] < menor_tempo:
+                    menor_tempo = tempo[i]
+                    u = i
+
+            if u == -1 or tempo[u] == infinito:
+                break
+
+            visitado[u] = True
+
+            for aresta in self.adj[u]:
+                if not aresta.alagado and not visitado[aresta.destino]:
+                    novo_tempo = tempo[u] + aresta.minutos
+                    if novo_tempo < tempo[aresta.destino]:
+                        tempo[aresta.destino] = novo_tempo
+                        pai[aresta.destino] = u
+        return tempo, pai
+
+
     @staticmethod
     def _ordenar_codigos(lista): # InsertionSort
         for i in range(1, len(lista)):
@@ -148,6 +181,62 @@ class Grafo:
         self._ordenar_codigos(sem_acesso)
         return f"{len(sem_acesso)}\n" + "\n".join(sem_acesso)
 
+    # ========================== TEMPO a b ===========================
+    def tempo(self, cod_a, cod_b):
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
 
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
 
+        if id_a == id_b: return "0"
+
+        tempo, _ = self._dijkstra([id_a])
+        if tempo[id_b] == float("inf"): return "SEMCAMINHO"
+        else:
+            return tempo[id_b]
+
+    # =========================== ROTA a b ===========================
+    def rota(self, cod_a, cod_b):
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
+        if id_a == id_b: return f"0 {cod_a}"
+
+        tempo, pai = self._dijkstra([id_a])
+        if tempo[id_b] == float("inf"): return "SEMCAMINHO"
+
+        caminho = []
+        caminho_invertido =[]
+        atual = id_b
+        while atual != -1:
+            caminho_invertido.append(self.codigo[atual])
+            atual = pai[atual]
+
+        for i in range(len(caminho_invertido) -1, -1, -1):
+            caminho.append(caminho_invertido[i])
+
+        return f"{tempo[id_b]} " + " ".join(caminho)
+
+    # =========================== UBSPROX a =========================
+    def ubsprox(self, cod_a):
+        id_a = self._buscar_indice(cod_a)
+        if id_a == -1: return "NAOEXISTE"
+
+        tempo, _ = self._dijkstra([id_a])
+        melhor_tempo = float("inf")
+        melhor_codigo = ""
+
+        for i in range(len(self.codigo)):
+            if self.eh_ubs[i] and tempo[i] < float("inf"):
+                if tempo[i] < melhor_tempo:
+                    melhor_tempo = tempo[i]
+                    melhor_codigo = self.codigo[i]
+                elif tempo[i] == melhor_tempo and self.codigo[i] < melhor_codigo:
+                    melhor_codigo = self.codigo[i]
+
+        if melhor_tempo == float("inf"):
+            return "NENHUMA"
+
+        return f"{melhor_codigo} {melhor_tempo}"
 
