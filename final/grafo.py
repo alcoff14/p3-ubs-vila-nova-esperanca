@@ -1,0 +1,244 @@
+from tabela_hash import TabelaHash
+
+
+class Aresta:
+    def __init__(self, destino, minutos):
+        self.destino = destino
+        self.minutos = minutos
+        self.alagado = False
+
+
+class Grafo:
+    def __init__(self):
+        self.codigo = []
+        self.eh_ubs = []
+        self.adj = []
+        self.tabela = TabelaHash()  # codigo do ponto -> indice no vetor
+
+    # =============== Funções Auxiliares do Grafo ================
+    def _buscar_indice(self, codigo):  # recebe a string do ponto e devolve um inteiro (0 a V-1 ou -1)
+
+        return self.tabela.buscar(codigo)
+
+    def _buscar_aresta(self, id_a, id_b):  # Recebe dois índices inteiros e devolve o objeto (Aresta ou None)
+
+        for aresta in self.adj[id_a]:
+            if aresta.destino == id_b:
+                return aresta
+        return None
+
+    def _bfs(self, origens):
+
+        n = len(self.codigo)
+        visitado = [False] * n
+        distancia = [-1] * n
+
+        fila = []
+        for id_origem in origens:
+            visitado[id_origem] = True
+            distancia[id_origem] = 0
+            fila.append(id_origem)
+
+        inicio = 0
+
+        while inicio < len(fila):
+            atual = fila[inicio]
+            inicio += 1
+            for aresta in self.adj[atual]:
+                if not aresta.alagado and not visitado[aresta.destino]:
+                    visitado[aresta.destino] = True
+                    distancia[aresta.destino] = distancia[atual] + 1
+                    fila.append(aresta.destino)
+
+        return distancia
+
+    def _dijkstra(self, origens):
+
+        n = len(self.codigo)
+        infinito = float("inf")
+        visitado = [False] * n
+        tempo = [infinito] * n
+        pai = [-1] * n
+
+        for id_origem in origens:
+            tempo[id_origem] = 0
+
+        for _ in range(n) :
+            u = -1
+            menor_tempo = infinito
+            for i in range (n):
+                if not visitado[i] and tempo[i] < menor_tempo:
+                    menor_tempo = tempo[i]
+                    u = i
+
+            if u == -1 or tempo[u] == infinito:
+                break
+
+            visitado[u] = True
+
+            for aresta in self.adj[u]:
+                if not aresta.alagado and not visitado[aresta.destino]:
+                    novo_tempo = tempo[u] + aresta.minutos
+                    if novo_tempo < tempo[aresta.destino]:
+                        tempo[aresta.destino] = novo_tempo
+                        pai[aresta.destino] = u
+        return tempo, pai
+
+
+    @staticmethod
+    def _ordenar_codigos(lista): # InsertionSort
+        for i in range(1, len(lista)):
+            chave = lista[i]
+            j = i - 1
+            while j >= 0 and lista[j] > chave:
+                lista[j + 1] = lista[j]
+                j -= 1
+            lista[j + 1] = chave
+
+    # ============= Ponto codigo / Ponto codigo UBS ==============
+    def adicionar_ponto(self, codigo, flag_ubs):  # Retorna OK ou Duplicado
+
+        if self._buscar_indice(codigo) != -1:
+            return "DUPLICADO"
+
+        self.codigo.append(codigo)
+        self.eh_ubs.append(flag_ubs)
+        self.adj.append([])
+        self.tabela.inserir(codigo, len(self.codigo) - 1)
+
+        return "OK"
+
+    # ==================== Trecho a b minutos ====================
+    def adicionar_trecho(self, cod_a, cod_b, minutos):  # Retorna OK , NAOEXISTE, INVALIDO ou DUPLICADO
+
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1:  return "NAOEXISTE"
+
+        if id_a == id_b or minutos <= 0: return "INVALIDO"
+
+        if self._buscar_aresta(id_a, id_b) is not None: return "DUPLICADO"
+
+        self.adj[id_a].append(Aresta(id_b, minutos))
+        self.adj[id_b].append(Aresta(id_a, minutos))
+
+        return "OK"
+
+    # ================== ALAGA a b e LIBERA a b ==================
+    def alterar_alagamento(self, estado, cod_a, cod_b):  # Recebe ALAGA (True) ou LIBERA (False) e retorna OK, NAOEXISTE ou JA
+
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1 or id_a == id_b: return "NAOEXISTE"
+
+        aresta_ab = self._buscar_aresta(id_a, id_b)
+        if aresta_ab is None: return "NAOEXISTE"
+
+        aresta_ba = self._buscar_aresta(id_b, id_a)
+
+        if estado == "ALAGA":
+            novo_estado = True
+        else:
+            novo_estado = False
+
+        if aresta_ab.alagado == novo_estado:
+            return "JA"
+        else:
+            aresta_ab.alagado = novo_estado
+            aresta_ba.alagado = novo_estado
+            return "OK"
+
+    # ======================== PASSOS a b ========================
+    def passos(self, cod_a, cod_b):
+
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
+
+        distancia = self._bfs([id_a])
+        if distancia[id_b] == -1: return "SEMCAMINHO"
+
+        return distancia[id_b]
+
+    # ========================= ISOLADOS =========================
+    def isolados(self):
+
+        ubs = []
+        for i in range(len(self.codigo)):
+            if self.eh_ubs[i]:
+                ubs.append(i)
+
+        distancia = self._bfs(ubs)
+        sem_acesso = []
+        for i in range (len(self.codigo)):
+            if distancia[i] == -1:
+                sem_acesso.append(self.codigo[i])
+
+        if len(sem_acesso) == 0:
+            return "0"
+
+        self._ordenar_codigos(sem_acesso)
+        return f"{len(sem_acesso)}\n" + "\n".join(sem_acesso)
+
+    # ========================== TEMPO a b ===========================
+    def tempo(self, cod_a, cod_b):
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
+
+        if id_a == id_b: return "0"
+
+        tempo, _ = self._dijkstra([id_a])
+        if tempo[id_b] == float("inf"): return "SEMCAMINHO"
+        else:
+            return tempo[id_b]
+
+    # =========================== ROTA a b ===========================
+    def rota(self, cod_a, cod_b):
+        id_a = self._buscar_indice(cod_a)
+        id_b = self._buscar_indice(cod_b)
+
+        if id_a == -1 or id_b == -1: return "NAOEXISTE"
+        if id_a == id_b: return f"0 {cod_a}"
+
+        tempo, pai = self._dijkstra([id_a])
+        if tempo[id_b] == float("inf"): return "SEMCAMINHO"
+
+        caminho = []
+        caminho_invertido =[]
+        atual = id_b
+        while atual != -1:
+            caminho_invertido.append(self.codigo[atual])
+            atual = pai[atual]
+
+        for i in range(len(caminho_invertido) -1, -1, -1):
+            caminho.append(caminho_invertido[i])
+
+        return f"{tempo[id_b]} " + " ".join(caminho)
+
+    # =========================== UBSPROX a =========================
+    def ubsprox(self, cod_a):
+        id_a = self._buscar_indice(cod_a)
+        if id_a == -1: return "NAOEXISTE"
+
+        tempo, _ = self._dijkstra([id_a])
+        melhor_tempo = float("inf")
+        melhor_codigo = ""
+
+        for i in range(len(self.codigo)):
+            if self.eh_ubs[i] and tempo[i] < float("inf"):
+                if tempo[i] < melhor_tempo:
+                    melhor_tempo = tempo[i]
+                    melhor_codigo = self.codigo[i]
+                elif tempo[i] == melhor_tempo and self.codigo[i] < melhor_codigo:
+                    melhor_codigo = self.codigo[i]
+
+        if melhor_tempo == float("inf"):
+            return "NENHUMA"
+
+        return f"{melhor_codigo} {melhor_tempo}"
+
