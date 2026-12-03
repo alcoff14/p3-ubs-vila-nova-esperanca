@@ -1,4 +1,5 @@
 from tabela_hash import TabelaHash
+from heap import MinHeap
 
 
 class Aresta:
@@ -60,28 +61,25 @@ class Grafo:
         tempo = [infinito] * n
         pai = [-1] * n
 
+        heap = MinHeap()
         for id_origem in origens:
             tempo[id_origem] = 0
+            heap.inserir(0, id_origem)
 
-        for _ in range(n) :
-            u = -1
-            menor_tempo = infinito
-            for i in range (n):
-                if not visitado[i] and tempo[i] < menor_tempo:
-                    menor_tempo = tempo[i]
-                    u = i
-
-            if u == -1 or tempo[u] == infinito:
-                break
+        while not heap.vazia():
+            t, u = heap.remover_menor()  # o ponto ainda nao visitado de menor tempo
+            if visitado[u]:
+                continue  # sobra de um tempo antigo que ja foi melhorado
 
             visitado[u] = True
 
             for aresta in self.adj[u]:
                 if not aresta.alagado and not visitado[aresta.destino]:
-                    novo_tempo = tempo[u] + aresta.minutos
+                    novo_tempo = t + aresta.minutos
                     if novo_tempo < tempo[aresta.destino]:
                         tempo[aresta.destino] = novo_tempo
                         pai[aresta.destino] = u
+                        heap.inserir(novo_tempo, aresta.destino)
         return tempo, pai
 
 
