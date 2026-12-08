@@ -84,14 +84,35 @@ class Grafo:
 
 
     @staticmethod
-    def _ordenar_codigos(lista): # InsertionSort
-        for i in range(1, len(lista)):
-            chave = lista[i]
-            j = i - 1
-            while j >= 0 and lista[j] > chave:
-                lista[j + 1] = lista[j]
-                j -= 1
-            lista[j + 1] = chave
+    def _ordenar_codigos(lista): # MergeSort
+        if len(lista) <= 1:
+            return
+        meio = len(lista) // 2
+        esquerda = lista[:meio]
+        direita = lista[meio:]
+
+        Grafo._ordenar_codigos(esquerda)
+        Grafo._ordenar_codigos(direita)
+
+        i = j = k = 0
+        while i < len(esquerda) and j < len(direita):
+            if esquerda[i] <= direita[j]:
+                lista[k] = esquerda[i]
+                i += 1
+            else:
+                lista[k] = direita[j]
+                j += 1
+            k += 1
+
+        while i < len(esquerda):
+            lista[k] = esquerda[i]
+            i += 1
+            k += 1
+
+        while j < len(direita):
+            lista[k] = direita[j]
+            j += 1
+            k += 1
 
     # ============= Ponto codigo / Ponto codigo UBS ==============
     def adicionar_ponto(self, codigo, flag_ubs):  # Retorna OK ou Duplicado
@@ -239,4 +260,75 @@ class Grafo:
             return "NENHUMA"
 
         return f"{melhor_codigo} {melhor_tempo}"
+
+    # =========================== CRITICOS ===========================
+    def criticos(self):
+        n = len(self.codigo)
+        if n == 0:
+            return "0"
+
+        disc = [-1] * n
+        low = [0] * n
+        pai = [-1] * n
+        idx_aresta = [0] * n
+        tempo = 0
+
+        pilha = [0] * n
+        pontes = []
+
+        for inicio in range(n):
+            if disc[inicio] == -1:
+                disc[inicio] = tempo
+                low[inicio] = tempo
+                tempo += 1
+
+                topo = 0
+                pilha[topo] = inicio
+
+                while topo >= 0:
+                    u = pilha[topo]
+
+                    if idx_aresta[u] < len(self.adj[u]):
+                        aresta = self.adj[u][idx_aresta[u]]
+                        idx_aresta[u] += 1
+
+                        if aresta.alagado:
+                            continue
+
+                        v = aresta.destino
+
+                        if disc[v] == -1:
+                            pai[v] = u
+                            disc[v] = tempo
+                            low[v] = tempo
+                            tempo += 1
+                            topo += 1
+                            pilha[topo] = v
+                        elif v != pai[u]:
+                            if disc[v] < low[u]:
+                                low[u] = disc[v]
+                    else:
+                        topo -= 1
+                        p = pai[u]
+                        if p != -1:
+                            if low[u] < low[p]:
+                                low[p] = low[u]
+                            if low[u] > disc[p]:
+                                cod_p = self.codigo[p]
+                                cod_u = self.codigo[u]
+                                if cod_p < cod_u:
+                                    pontes.append((cod_p, cod_u))
+                                else:
+                                    pontes.append((cod_u, cod_p))
+
+        if len(pontes) == 0:
+            return "0"
+
+        self._ordenar_codigos(pontes)
+
+        linhas_saida = [f"{len(pontes)}"]
+        for a, b in pontes:
+            linhas_saida.append(f"{a} {b}")
+
+        return "\n".join(linhas_saida)
 
