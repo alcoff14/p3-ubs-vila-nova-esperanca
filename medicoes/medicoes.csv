@@ -1,1 +1,13 @@
 arquivo;versao;execucao;tempo_ms;memoria_mb
+carga_01000.txt;final;1;274.508;11.11
+carga_01000.txt;final;2;282.839;11.25
+carga_01000.txt;final;3;279.810;11.28
+carga_05000.txt;final;1;1614.338;14.88
+carga_05000.txt;final;2;1592.644;14.90
+carga_05000.txt;final;3;1594.596;14.88
+carga_20000.txt;final;1;7993.190;29.19
+carga_20000.txt;final;2;8121.439;28.97
+carga_20000.txt;final;3;8472.772;29.19
+carga_50000.txt;final;1;25817.136;57.17
+carga_50000.txt;final;2;24497.268;57.22
+carga_50000.txt;final;3;26696.491;57.13
