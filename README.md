@@ -57,7 +57,27 @@ das três. Execuções que passaram do limite foram interrompidas e registradas 
 em `tempo_ms` e `memoria_mb`.
 
 - `tempo_ms`: o valor de `TEMPO_MS` que o próprio programa escreve na saída de erro.
-- `memoria_mb`: o pico de memória do processo, medido fora do programa.
+- `memoria_mb`: pico de memória residente do processo ("Maximum resident set size", em KB), medido
+  com `/usr/bin/time -v` ao fim de cada execução e convertido para MB dividindo por 1024. O mesmo
+  método vale para as duas versões. As execuções foram limitadas a 5 minutos com `timeout 300`.
+
+## Comandos que geram cada tabela do relatório
+
+| Seção do relatório | Como é gerada |
+|---|---|
+| 3. Decisões | `git log --oneline` (coluna commit) |
+| 4. Complexidade | análise do código de `alternativa/` e `final/` (não é gerada por comando) |
+| 5. Medições | cada carga, três vezes em cada versão, no Linux: `/usr/bin/time -v timeout 300 python3 VERSAO/main.py testes/cargas/carga_NNNNN.txt` (VERSAO = alternativa ou final; NNNNN = 01000, 05000, 20000, 50000); o `TEMPO_MS` e o pico de memória de cada execução vão para `medicoes/medicoes.csv`, e a tabela usa a mediana das três |
+
+## Código reaproveitado
+
+| O que | De onde | Onde está agora |
+|---|---|---|
+| Heap mínimo baseado em vetor | Problema 1, trabalho individual de Arthur Alcoforado, reescrito de C para Python | `final/heap.py` |
+
+A tabela hash do P3 foi escrita para este problema; do Problema 1 veio só a escolha de um tamanho
+primo. O código reaproveitado que entrou no núcleo segue a regra de bibliotecas do Problema 3: nenhuma
+estrutura ou algoritmo pronto da linguagem.
 
 ## Regras do núcleo
 
