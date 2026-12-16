@@ -59,4 +59,8 @@ em `tempo_ms` e `memoria_mb`.
 - `tempo_ms`: o valor de `TEMPO_MS` que o próprio programa escreve na saída de erro.
 - `memoria_mb`: o pico de memória do processo, medido fora do programa.
 
-## Regras do núcle
+## Regras do núcleo
+
+O núcleo (tudo o que guarda o mapa e responde às operações) usa apenas vetores simples e tuplas
+para guardar dados. Tabela hash, heap e ordenação foram implementadas pelo grupo. Medição de tempo
+e leitura de arquivos ficam fora do núcleo, em `main.py`.
