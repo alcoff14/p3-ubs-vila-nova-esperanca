@@ -1,4 +1,16 @@
 arquivo;versao;execucao;tempo_ms;memoria_mb
+carga_01000.txt;alternativa;1;5165.078;10.40
+carga_01000.txt;alternativa;2;5255.560;10.48
+carga_01000.txt;alternativa;3;5209.217;10.40
+carga_05000.txt;alternativa;1;132055.668;13.79
+carga_05000.txt;alternativa;2;132017.449;13.84
+carga_05000.txt;alternativa;3;132510.813;13.80
+carga_20000.txt;alternativa;1;NAO_TERMINOU;NAO_TERMINOU
+carga_20000.txt;alternativa;2;NAO_TERMINOU;NAO_TERMINOU
+carga_20000.txt;alternativa;3;NAO_TERMINOU;NAO_TERMINOU
+carga_50000.txt;alternativa;1;NAO_TERMINOU;NAO_TERMINOU
+carga_50000.txt;alternativa;2;NAO_TERMINOU;NAO_TERMINOU
+carga_50000.txt;alternativa;3;NAO_TERMINOU;NAO_TERMINOU
 carga_01000.txt;final;1;274.508;11.11
 carga_01000.txt;final;2;282.839;11.25
 carga_01000.txt;final;3;279.810;11.28
